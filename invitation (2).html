@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>You're Invited — Celebrate With Us</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Parisienne&family=Cinzel:wght@400;600&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --maroon:#7a1631;
+    --maroon-deep:#4d0f20;
+    --marigold:#e8a33d;
+    --marigold-light:#f4c96b;
+    --emerald:#1f6f54;
+    --emerald-deep:#12442f;
+    --blush:#f6b8c1;
+    --cream:#fdf6ea;
+    --ink:#2b1610;
+    --shadow: 0 25px 70px rgba(122,22,49,0.22);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Poppins', sans-serif;
+    font-weight:300;
+    overflow-x:hidden;
+  }
+  body.locked{ overflow:hidden; height:100vh; }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+    .petal{ display:none !important; }
+  }
+
+  a{color:inherit;text-decoration:none;}
+
+  /* ---------- Aurora backdrop ---------- */
+  .aurora{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(232,163,61,0.28), transparent 42%),
+      radial-gradient(circle at 85% 25%, rgba(122,22,49,0.22), transparent 45%),
+      radial-gradient(circle at 30% 85%, rgba(31,111,84,0.22), transparent 45%),
+      radial-gradient(circle at 80% 90%, rgba(246,184,193,0.3), transparent 40%);
+    background-size:180% 180%;
+    animation: auroraShift 22s ease-in-out infinite alternate;
+  }
+  @keyframes auroraShift{
+    0%{ background-position:0% 0%, 100% 0%, 0% 100%, 100% 100%; }
+    100%{ background-position:20% 30%, 70% 20%, 30% 70%, 80% 60%; }
+  }
+
+  /* ---------- Falling petals ---------- */
+  .petal-field{ position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+  .petal{
+    position:absolute; top:-40px;
+    width:14px; height:14px;
+    border-radius:0 60% 0 60%;
+    opacity:0.75;
+    animation-name: fall, sway;
+    animation-timing-function: linear, ease-in-out;
+    animation-iteration-count: infinite, infinite;
+  }
+  @keyframes fall{
+    from{ transform: translateY(-5vh) rotate(0deg); }
+    to{ transform: translateY(105vh) rotate(360deg); }
+  }
+  @keyframes sway{
+    0%,100%{ margin-left:0px; }
+    50%{ margin-left:40px; }
+  }
+
+  /* ---------- Envelope gate ---------- */
+  #envelopeGate{
+    position:fixed; inset:0; z-index:50;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:30px;
+    background:
+      radial-gradient(circle at 25% 20%, rgba(232,163,61,0.35), transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(31,111,84,0.3), transparent 50%),
+      var(--cream);
+    cursor:pointer;
+    transition:opacity 0.8s ease, visibility 0.8s ease;
+  }
+  #envelopeGate.dismissed{ opacity:0; visibility:hidden; pointer-events:none; }
+
+  .envelope-wrap{ perspective:1200px; }
+  .envelope{
+    position:relative;
+    width:min(320px, 78vw); height:min(220px, 54vw);
+    animation: envBob 3.4s ease-in-out infinite;
+  }
+  .envelope.open{ animation:none; }
+  @keyframes envBob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-8px); } }
+
+  .env-back{
+    position:absolute; inset:0; border-radius:6px; overflow:hidden;
+    background:linear-gradient(160deg, var(--marigold-light), var(--blush));
+    box-shadow:var(--shadow);
+  }
+  .env-back::before, .env-back::after{
+    content:""; position:absolute; top:0; width:52%; height:100%;
+    background:rgba(122,22,49,0.12);
+  }
+  .env-back::before{ left:0; clip-path:polygon(0 0, 100% 50%, 0 100%); }
+  .env-back::after{ right:0; clip-path:polygon(100% 0, 0 50%, 100% 100%); }
+
+  .env-card{
+    position:absolute; left:8%; right:8%; bottom:6%; height:72%;
+    background:var(--cream); border-radius:6px;
+    box-shadow:0 10px 30px rgba(43,22,16,0.28);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+    transform:translateY(6%) scale(0.94);
+    z-index:2;
+    transition:transform 1s cubic-bezier(.34,1.56,.64,1) 0.5s;
+  }
+  .envelope.open .env-card{ transform:translateY(-48%) scale(1.06); }
+  .env-card .mini-names{ font-family:'Parisienne', cursive; font-size:1.7rem; color:var(--maroon); }
+  .env-card .mini-date{ font-family:'Cinzel', serif; font-size:0.68rem; letter-spacing:0.22em; text-transform:uppercase; color:var(--emerald-deep); }
+
+  .env-flap{
+    position:absolute; top:0; left:0; width:100%; height:56%;
+    background:linear-gradient(160deg, var(--maroon), var(--maroon-deep));
+    clip-path:polygon(0 0, 100% 0, 50% 100%);
+    transform-origin:top center;
+    z-index:3;
+    transition:transform 1s cubic-bezier(.6,-0.28,.44,1.5), opacity 0.5s ease 0.5s;
+  }
+  .envelope.open .env-flap{ transform:rotateX(180deg); opacity:0; }
+
+  .env-seal{
+    position:absolute; top:36%; left:50%; transform:translate(-50%,-50%);
+    width:48px; height:48px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--marigold-light), var(--maroon) 70%);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 10px rgba(43,22,16,0.35);
+    z-index:4;
+    font-family:'Parisienne', cursive; color:var(--cream); font-size:1rem;
+    transition:opacity 0.4s ease, transform 0.4s ease;
+  }
+  .envelope.open .env-seal{ opacity:0; transform:translate(-50%,-50%) scale(0.4); }
+
+  .tap-hint{
+    font-family:'Cinzel', serif; letter-spacing:0.3em; text-transform:uppercase;
+    font-size:0.75rem; color:var(--maroon-deep);
+    animation:hintPulse 2s ease-in-out infinite;
+    transition:opacity 0.4s ease;
+  }
+  #envelopeGate.opening .tap-hint{ opacity:0; }
+  @keyframes hintPulse{ 0%,100%{ opacity:0.55; } 50%{ opacity:1; } }
+
+  /* ---------- Location / map ---------- */
+  .location-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:28px; margin-top:50px; text-align:left; }
+  .map-card{
+    border-radius:16px; overflow:hidden;
+    border:1px solid rgba(122,22,49,0.15);
+    background:linear-gradient(160deg, rgba(253,246,234,0.9), rgba(246,184,193,0.14));
+    transition:transform 0.35s ease, box-shadow 0.35s ease;
+  }
+  .map-card:hover{ transform:translateY(-6px); box-shadow:var(--shadow); }
+  .map-card .map-frame{ width:100%; height:220px; border:0; display:block; filter:saturate(0.9); }
+  .map-card .map-info{ padding:20px 22px 24px; }
+  .map-card h3{ font-family:'Playfair Display', serif; font-weight:600; font-size:1.15rem; margin-bottom:4px; color:var(--ink); }
+  .map-card .sub{ display:block; font-size:0.85rem; color:var(--emerald-deep); margin-bottom:10px; }
+  .directions-link{
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:'Cinzel', serif; font-size:0.7rem; letter-spacing:0.15em; text-transform:uppercase;
+    color:var(--maroon); border-bottom:1px solid var(--maroon); padding-bottom:2px;
+    transition:color 0.3s ease, border-color 0.3s ease;
+  }
+  .directions-link:hover{ color:var(--marigold); border-color:var(--marigold); }
+
+  /* ---------- Music toggle ---------- */
+  .music-toggle{
+    position:fixed; bottom:24px; right:24px; z-index:40;
+    width:52px; height:52px; border-radius:50%; border:none;
+    background:linear-gradient(135deg, var(--maroon), var(--maroon-deep));
+    color:var(--cream); display:flex; align-items:center; justify-content:center;
+    cursor:pointer; box-shadow:0 8px 24px rgba(122,22,49,0.35);
+    transition:transform 0.3s ease;
+  }
+  .music-toggle:hover{ transform:scale(1.08); }
+  .music-toggle svg{ width:22px; height:22px; }
+  .music-toggle.playing{ position:fixed; }
+  .music-toggle.playing::before{
+    content:""; position:absolute; inset:-6px; border-radius:50%;
+    border:2px solid var(--marigold);
+    animation:ringPulse 1.8s ease-out infinite;
+  }
+  @keyframes ringPulse{ 0%{ transform:scale(0.9); opacity:0.8; } 100%{ transform:scale(1.35); opacity:0; } }
+
+  /* ---------- Ornamental divider ---------- */
+  .ornament{
+    display:flex; align-items:center; justify-content:center; gap:14px;
+    color:var(--marigold);
+    margin:0 auto; width:fit-content;
+  }
+  .ornament .line{ width:44px; height:1px; background:linear-gradient(90deg, transparent, var(--marigold)); opacity:0.8; }
+  .ornament .line.rev{ background:linear-gradient(90deg, var(--marigold), transparent); }
+  .ornament svg{ width:20px; height:20px; animation: pulseGlow 2.6s ease-in-out infinite; }
+  @keyframes pulseGlow{
+    0%,100%{ transform:scale(1); filter:drop-shadow(0 0 0 rgba(232,163,61,0)); }
+    50%{ transform:scale(1.15); filter:drop-shadow(0 0 6px rgba(232,163,61,0.6)); }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    min-height:100svh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; position:relative; padding:40px 24px; z-index:2;
+  }
+  .hero-frame{
+    position:absolute; inset:16px;
+    border:1px solid rgba(122,22,49,0.25);
+    pointer-events:none;
+    transform:scale(0.97); opacity:0;
+  }
+  .hero.opened .hero-frame{ animation: frameIn 1.6s ease forwards; }
+  @keyframes frameIn{ to{ transform:scale(1); opacity:1; } }
+  .hero-frame::before, .hero-frame::after{
+    content:""; position:absolute; width:34px; height:34px; border:2px solid var(--marigold);
+  }
+  .hero-frame::before{ top:-2px; left:-2px; border-right:none; border-bottom:none; }
+  .hero-frame::after{ bottom:-2px; right:-2px; border-left:none; border-top:none; }
+
+  .eyebrow{
+    font-family:'Cinzel', serif;
+    letter-spacing:0.4em; text-transform:uppercase; font-size:0.72rem;
+    color:var(--emerald);
+    opacity:0;
+  }
+  .hero.opened .eyebrow{ animation: fadeUp 1s ease forwards 0.2s; }
+  .names{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-size:clamp(2.8rem, 9vw, 5.6rem);
+    line-height:1.05; margin:20px 0 6px; letter-spacing:0.01em;
+    background:linear-gradient(100deg, var(--maroon) 10%, var(--marigold) 45%, var(--emerald) 70%, var(--maroon) 100%);
+    background-size:300% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    opacity:0;
+  }
+  .hero.opened .names{ animation: fadeUp 1.1s ease forwards 0.45s, shimmer 7s linear infinite 1.5s; }
+  @keyframes shimmer{ to{ background-position:300% 0; } }
+  .names .amp{
+    display:block; font-family:'Parisienne', cursive; font-size:0.5em; color:var(--marigold);
+    -webkit-text-fill-color:var(--marigold); margin:4px 0;
+  }
+  .tagline{
+    font-family:'Playfair Display', serif; font-style:italic; font-weight:500;
+    font-size:clamp(1.05rem, 2.4vw, 1.4rem); color:var(--maroon-deep);
+    max-width:38ch; margin:18px auto 0;
+    opacity:0;
+  }
+  .hero.opened .tagline{ animation: fadeUp 1.1s ease forwards 0.7s; }
+  .hero .ornament{ margin-top:34px; opacity:0; }
+  .hero.opened .ornament{ animation: fadeUp 1.1s ease forwards 0.9s; }
+  .scroll-cue{
+    position:absolute; bottom:34px; left:50%; transform:translateX(-50%);
+    font-size:0.68rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--emerald);
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    opacity:0;
+  }
+  .hero.opened .scroll-cue{ animation: fadeUp 1s ease forwards 1.2s; }
+  .scroll-cue .dash{ width:1px; height:30px; background:linear-gradient(var(--marigold), transparent); animation: pulse 2s ease-in-out infinite; }
+
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(18px);} to{opacity:1; transform:translateY(0);} }
+  @keyframes pulse{ 0%,100%{opacity:0.3;} 50%{opacity:1;} }
+
+  /* ---------- Section shared ---------- */
+  section{ position:relative; z-index:2; padding:110px 24px; max-width:780px; margin:0 auto; text-align:center; }
+  .reveal{ opacity:0; transform:translateY(30px) scale(0.98); transition:opacity 0.9s ease, transform 0.9s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0) scale(1); }
+
+  .label{ font-family:'Cinzel', serif; font-size:0.72rem; letter-spacing:0.4em; text-transform:uppercase; color:var(--emerald); margin-bottom:18px; }
+  h2{
+    font-family:'Playfair Display', serif; font-weight:700;
+    font-size:clamp(2rem, 4.5vw, 3rem); margin-bottom:22px; color:var(--maroon);
+  }
+  p.lead{
+    font-family:'Playfair Display', serif; font-weight:500; font-style:italic;
+    font-size:1.3rem; line-height:1.7; color:#5a3324; max-width:52ch; margin:0 auto;
+  }
+
+  /* ---------- Countdown ---------- */
+  .countdown{ display:flex; gap:clamp(14px,4vw,36px); justify-content:center; flex-wrap:wrap; margin-top:44px; }
+  .cd-unit{
+    display:flex; flex-direction:column; align-items:center; gap:8px; min-width:84px;
+    padding:18px 10px; border-radius:14px;
+    background:linear-gradient(160deg, rgba(232,163,61,0.14), rgba(31,111,84,0.1));
+    border:1px solid rgba(122,22,49,0.15);
+    transition:transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .cd-unit:hover{ transform:translateY(-6px); box-shadow:var(--shadow); }
+  .cd-num{
+    font-family:'Playfair Display', serif; font-weight:700;
+    font-size:clamp(2rem, 5vw, 3rem); line-height:1;
+    background:linear-gradient(180deg, var(--maroon), var(--marigold));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .cd-label{ font-family:'Cinzel', serif; font-size:0.65rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--emerald-deep); }
+
+  /* ---------- Details cards ---------- */
+  .details-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:28px; margin-top:50px; text-align:left; }
+  .card{
+    border-radius:16px;
+    border:1px solid rgba(122,22,49,0.15);
+    padding:34px 26px;
+    background:linear-gradient(160deg, rgba(253,246,234,0.9), rgba(246,184,193,0.14));
+    position:relative; overflow:hidden;
+    transition:transform 0.35s ease, box-shadow 0.35s ease;
+  }
+  .card::before{
+    content:""; position:absolute; top:-40%; left:-40%; width:60%; height:60%;
+    background:radial-gradient(circle, rgba(232,163,61,0.35), transparent 70%);
+    opacity:0; transition:opacity 0.4s ease;
+  }
+  .card:hover{ transform:translateY(-8px); box-shadow:var(--shadow); }
+  .card:hover::before{ opacity:1; }
+  .card:nth-child(1){ border-top:3px solid var(--maroon); }
+  .card:nth-child(2){ border-top:3px solid var(--emerald); }
+  .card:nth-child(3){ border-top:3px solid var(--marigold); }
+  .card .icon{ width:36px; height:36px; margin-bottom:16px; }
+  .card:nth-child(1) .icon{ color:var(--maroon); }
+  .card:nth-child(2) .icon{ color:var(--emerald); }
+  .card:nth-child(3) .icon{ color:var(--marigold); }
+  .card h3{ font-family:'Playfair Display', serif; font-weight:600; font-size:1.2rem; margin-bottom:10px; color:var(--ink); }
+  .card p{ font-family:'Poppins', sans-serif; font-weight:300; font-size:1rem; color:#5a3324; line-height:1.6; }
+  .card .sub{ display:block; margin-top:6px; font-size:0.8rem; color:var(--emerald-deep); letter-spacing:0.02em; }
+
+  /* ---------- Gallery ---------- */
+  .gallery{ display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-top:46px; }
+  .gallery .ph{
+    aspect-ratio:3/4; border-radius:10px;
+    background:linear-gradient(155deg, var(--blush), var(--marigold-light));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Playfair Display', serif; font-style:italic; color:var(--maroon-deep);
+    font-size:0.85rem; overflow:hidden; position:relative;
+    transition:transform 0.4s ease;
+  }
+  .gallery .ph:hover{ transform:scale(1.04) rotate(-1deg); }
+  .gallery .ph::after{ content:""; position:absolute; inset:0; border:2px solid rgba(255,255,255,0.6); border-radius:10px; }
+  .gallery .ph:nth-child(2){ margin-top:24px; background:linear-gradient(155deg, var(--marigold-light), var(--emerald)); }
+  .gallery .ph:nth-child(3){ background:linear-gradient(155deg, var(--emerald), var(--maroon)); color:var(--cream); }
+  .gallery img{ width:100%; height:100%; object-fit:cover; }
+
+  /* ---------- Footer ---------- */
+  footer{ text-align:center; padding:60px 24px 50px; position:relative; z-index:2; }
+  footer .names-mini{ font-family:'Parisienne', cursive; font-size:1.8rem; color:var(--maroon); margin-bottom:10px; }
+  footer .fine{ font-family:'Cinzel', serif; font-size:0.7rem; letter-spacing:0.15em; color:var(--emerald-deep); text-transform:uppercase; }
+
+  input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible{ outline:2px solid var(--marigold); outline-offset:2px; }
+
+  /* ---------- Mobile tuning ---------- */
+  @media (max-width:640px){
+    section{ padding:70px 18px; }
+    .hero{ padding:28px 16px; }
+    .hero-frame{ inset:10px; }
+    .names{ font-size:clamp(2.3rem, 11vw, 3.4rem); }
+    .tagline{ font-size:1rem; max-width:30ch; }
+    .details-grid, .location-grid{ grid-template-columns:1fr; gap:20px; }
+    .gallery{ gap:8px; }
+    .gallery .ph:nth-child(2){ margin-top:0; }
+    .countdown{ gap:10px; }
+    .cd-unit{ min-width:60px; padding:14px 4px; }
+    .cd-num{ font-size:1.7rem; }
+    .map-card .map-frame{ height:180px; }
+    .music-toggle{ width:46px; height:46px; bottom:16px; right:16px; }
+    .music-toggle svg{ width:19px; height:19px; }
+    .envelope{ width:min(280px, 82vw); height:min(196px, 58vw); }
+    .env-card .mini-names{ font-size:1.4rem; }
+    footer{ padding:50px 18px 40px; }
+  }
+  @media (max-width:380px){
+    .names{ font-size:clamp(2rem, 12vw, 2.8rem); }
+    .cd-unit{ min-width:52px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="aurora"></div>
+<div class="petal-field" id="petalField"></div>
+
+<audio id="bgMusic" loop preload="none">
+  <source src="s.mp4" type="audio/mpeg">
+</audio>
+<button id="musicToggle" class="music-toggle" aria-label="Play background music" aria-pressed="false"></button>
+
+<!-- ENVELOPE GATE -->
+<div id="envelopeGate">
+  <div class="envelope-wrap">
+    <div class="envelope" id="envelope">
+      <div class="env-back"></div>
+      <div class="env-card">
+        <div class="mini-names">Sushant &amp; Pratiksha</div>
+        <div class="mini-date">26 · 08 · 2026</div>
+      </div>
+      <div class="env-flap"></div>
+      <div class="env-seal">S&amp;P</div>
+    </div>
+  </div>
+  <div class="tap-hint">Tap to open your invitation</div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-frame"></div>
+  <div class="eyebrow">Together with our families</div>
+  <h1 class="names">Sushant <span class="amp">&amp;</span>Pratiksha</h1>
+  <p class="tagline">request the honor of your presence as we begin our forever</p>
+  <div class="ornament">
+    <span class="line"></span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 21s-8-5.2-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 5.8-8 11-8 11z"/></svg>
+    <span class="line rev"></span>
+  </div>
+  <div class="scroll-cue"><span class="dash"></span>Scroll</div>
+</section>
+
+<!-- COUNTDOWN -->
+<section id="countdown-section">
+  <div class="reveal">
+    <div class="label">Save the Date</div>
+    <h2>August 26, 2026</h2>
+    <p class="lead">Every love story is beautiful, but ours is our favorite. Join us as we say "I do."</p>
+    <div class="countdown" id="countdown">
+      <div class="cd-unit"><div class="cd-num" id="cd-days">00</div><div class="cd-label">Days</div></div>
+      <div class="cd-unit"><div class="cd-num" id="cd-hours">00</div><div class="cd-label">Hours</div></div>
+      <div class="cd-unit"><div class="cd-num" id="cd-mins">00</div><div class="cd-label">Minutes</div></div>
+      <div class="cd-unit"><div class="cd-num" id="cd-secs">00</div><div class="cd-label">Seconds</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DETAILS -->
+<section id="details-section">
+  <div class="reveal">
+    <div class="label">The Details</div>
+    <h2>Event Schedule</h2>
+    <div class="details-grid">
+      <div class="card">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+        <h3>Ceremony</h3>
+        <p>12:00 PM<span class="sub">NANDANBAN LAWNS</span></p>
+      </div>
+      <!-- <div class="card">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M4 11a8 8 0 1 1 16 0v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <h3>Reception</h3>
+        <p>6:30 PM<span class="sub">loni</span></p>
+      </div>
+      <div class="card">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 2v20M2 12h20"/></svg>
+        <h3>Dress Code</h3>
+        <p>Formal Attire<span class="sub">Maroon, gold &amp; emerald welcomed</span></p>
+      </div> -->
+    </div>
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section id="location-section">
+  <div class="reveal">
+    <div class="label">Find Us</div>
+    <h2>Getting There</h2>
+    <p class="lead">Two lovely spots, one unforgettable day. Tap a map for directions.</p>
+    <div class="location-grid">
+      <div class="map-card">
+        <iframe class="map-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          src="https://maps.google.com/maps?q=Nandanban+Lawns+Babhaleshwar&output=embed"
+          title="Map to NANDANBAN LAWNS"></iframe>
+        <div class="map-info">
+          <h3>Ceremony</h3>
+          <span class="sub">NANDANBAN LAWNS · 12:00 PM</span>
+          <a class="directions-link" href="https://maps.app.goo.gl/nAwbXztVriV18Fj47" target="_blank" rel="noopener">Get Directions →</a>
+        </div>
+      </div>
+      <!-- <div class="map-card">
+        <iframe class="map-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          src="https://maps.app.goo.gl/7eb1Bpa8aNsk2y977"
+          title="Map to shivakanta"></iframe>
+         <div class="map-info">
+          <h3>Reception</h3>
+          <span class="sub">loni · 6:30 PM</span>
+          <a class="directions-link" href="https://www.google.com/maps/dir/?api=1&destination=The+Willowbrook+Estate" target="_blank" rel="noopener">Get Directions →</a>
+        </div> 
+      </div> -->
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery-section">
+  <div class="reveal">
+    <div class="label">Our Story</div>
+    <h2>A Few Moments</h2>
+    <div class="gallery">
+      <div class="ph"><img src="p1.jpeg" alt="Sushant and Pratiksha, moment one"></div>
+      <div class="ph"><img src="p2.jpeg" alt="Sushant and Pratiksha, moment two"></div>
+      <div class="ph"><img src="p3.jpeg" alt="Sushant and Pratiksha, moment three"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="names-mini">Sushant &amp; Pratiksha</div>
+  <div class="fine">26 · 08 · 2026 &nbsp;—&nbsp; With Love &amp; Gratitude</div>
+</footer>
+
+<script>
+  // ---- Background music ----
+  const audio = document.getElementById('bgMusic');
+  const musicBtn = document.getElementById('musicToggle');
+  const iconOn = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 6v12l-5-4H2V10h2l5-4z" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke-linecap="round"/></svg>';
+  const iconOff = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 6v12l-5-4H2V10h2l5-4z" stroke-linejoin="round"/><path d="M16 9l5 6M21 9l-5 6" stroke-linecap="round"/></svg>';
+  let musicPlaying = false;
+  function setMusicState(playing){
+    musicPlaying = playing;
+    musicBtn.classList.toggle('playing', playing);
+    musicBtn.setAttribute('aria-pressed', String(playing));
+    musicBtn.setAttribute('aria-label', playing ? 'Pause background music' : 'Play background music');
+    musicBtn.innerHTML = playing ? iconOn : iconOff;
+  }
+  setMusicState(false);
+  musicBtn.addEventListener('click', ()=>{
+    if(musicPlaying){
+      audio.pause();
+      setMusicState(false);
+    } else {
+      audio.play().then(()=> setMusicState(true)).catch(()=> setMusicState(false));
+    }
+  });
+
+  // ---- Envelope gate ----
+  document.body.classList.add('locked');
+  const gate = document.getElementById('envelopeGate');
+  const envelope = document.getElementById('envelope');
+  const heroEl = document.querySelector('.hero');
+  let envelopeOpened = false;
+
+  function openEnvelope(){
+    if(envelopeOpened) return;
+    envelopeOpened = true;
+    gate.classList.add('opening');
+    envelope.classList.add('open');
+    audio.play().then(()=> setMusicState(true)).catch(()=> setMusicState(false));
+    setTimeout(()=>{
+      gate.classList.add('dismissed');
+      document.body.classList.remove('locked');
+      heroEl.classList.add('opened');
+    }, 1400);
+    setTimeout(()=>{
+      gate.remove();
+    }, 2300);
+  }
+  gate.addEventListener('click', openEnvelope);
+  gate.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openEnvelope(); }
+  });
+  gate.setAttribute('tabindex', '0');
+  gate.setAttribute('role', 'button');
+  gate.setAttribute('aria-label', 'Open your wedding invitation');
+
+  // ---- Countdown ----
+  const targetDate = new Date("2026-08-26T16:00:00");
+  function updateCountdown(){
+    const now = new Date();
+    let diff = targetDate - now;
+    if(diff < 0) diff = 0;
+    const days = Math.floor(diff / (1000*60*60*24));
+    const hours = Math.floor((diff / (1000*60*60)) % 24);
+    const mins = Math.floor((diff / (1000*60)) % 60);
+    const secs = Math.floor((diff / 1000) % 60);
+    document.getElementById('cd-days').textContent = String(days).padStart(2,'0');
+    document.getElementById('cd-hours').textContent = String(hours).padStart(2,'0');
+    document.getElementById('cd-mins').textContent = String(mins).padStart(2,'0');
+    document.getElementById('cd-secs').textContent = String(secs).padStart(2,'0');
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // ---- Scroll reveal ----
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  // ---- Falling petals (signature ambient motion) ----
+  const petalColors = ['#e8a33d', '#7a1631', '#1f6f54', '#f6b8c1'];
+  const field = document.getElementById('petalField');
+  const PETAL_COUNT = 22;
+  for(let i=0;i<PETAL_COUNT;i++){
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const size = 8 + Math.random()*10;
+    p.style.width = size+'px';
+    p.style.height = size+'px';
+    p.style.left = Math.random()*100 + 'vw';
+    p.style.background = petalColors[i % petalColors.length];
+    const fallDur = 10 + Math.random()*10;
+    const swayDur = 3 + Math.random()*3;
+    p.style.animationDuration = fallDur+'s, '+swayDur+'s';
+    p.style.animationDelay = (-Math.random()*fallDur)+'s, 0s';
+    field.appendChild(p);
+  }
+
+</script>
+
+</body>
+</html>
